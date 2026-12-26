@@ -18,17 +18,15 @@ jobs:
  release-please:
   runs-on: ubuntu-latest
   steps:
-   - uses: actions/checkout@v4
+   - uses: actions/checkout@v7
 
-   # Criar uma release e um PR (pull-request) com base no manifest (comando e arquivo).
-   # O comando manifest faz uma PR utilizando as configurações do release-please-config.json
-   # se forem validas. Dentro deste arquivo, há a configuração do system.json.
-   - uses: googleapis/release-please-action@v4
+   # Cria a release e o PR (pull-request) a partir do release-please-config.json e do
+   # .release-please-manifest.json. Dentro da config há a atualização do system.json.
+   # Não passe `release-type` aqui: desde a v4 isso faz a action ignorar os dois arquivos.
+   - uses: googleapis/release-please-action@v5
      id: release
      with:
-      command: manifest
       token: ${{secrets.GITHUB_TOKEN}}
-      release-type: node
 
    # Set up our some variables for future use
    # Adapted from https://github.community/t/how-to-get-just-the-tag-name/16241/7
@@ -44,26 +42,19 @@ jobs:
       echo "ZIP_NAME=ordem_fvtt-$TAG.zip" >> $GITHUB_OUTPUT
       echo "RELEASE_DOWNLOAD_URL=https://github.com/${{github.repository}}/releases/download/$TAG/ordem_fvtt-$TAG.zip" >> $GITHUB_OUTPUT
 
-   # Run some tests to make sure our `system.json` is correct
-   # Exit before setting up node if not
-   # - name: Change the download link with release version created
-   #   shell: bash
-   #   env:
-   #     RELEASE_DOWNLOAD: ${{steps.get_vars.outputs.RELEASE_DOWNLOAD_URL}}
-   #   run: |
-   #     echo $(jq --arg a "$RELEASE_DOWNLOAD" '.download = ($a)' . system.json) > ./system.json
-
-   - name: Update system.json version
+   # Aponta o `download` do system.json para o zip desta release.
+   - name: Update system.json download link
      if: ${{ steps.release.outputs.release_created }}
-     uses: jossef/action-set-json-field@v2.1
-     with:
-      file: system.json
-      field: download
-      value: ${{ steps.get_vars.outputs.RELEASE_DOWNLOAD_URL }}
+     env:
+      DOWNLOAD_URL: ${{ steps.get_vars.outputs.RELEASE_DOWNLOAD_URL }}
+     run: |
+      jq --tab --arg url "$DOWNLOAD_URL" '.download = $url' system.json > system.json.tmp
+      mv system.json.tmp system.json
 
    # Set up Node
    - name: Use Node.js
-     uses: actions/setup-node@v4
+     if: ${{ steps.release.outputs.release_created }}
+     uses: actions/setup-node@v7
      with:
       node-version: "24.x"
       cache: "npm"
@@ -71,10 +62,17 @@ jobs:
    # `npm ci` is recommended:
    # https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
    - name: Install Dependencies
+     if: ${{ steps.release.outputs.release_created }}
      run: npm ci
+
+   # Não gera o zip se os testes falharem.
+   - name: Run Tests
+     if: ${{ steps.release.outputs.release_created }}
+     run: npm test
 
    # Run our `build` script
    - name: Build All
+     if: ${{ steps.release.outputs.release_created }}
      run: |
       npm run build:db --if-present
 
@@ -96,7 +94,8 @@ jobs:
       gh release upload ${{ steps.release.outputs.tag_name }} ./$ZIP_NAME
 
    # Commit all changed files back to the repository
-   - uses: stefanzweifel/git-auto-commit-action@v4
+   - uses: stefanzweifel/git-auto-commit-action@v7
+     if: ${{ steps.release.outputs.release_created }}
      with:
       file_pattern: "*.json"
-      commit_message: "chore(release): changing the download link - Release ${{ steps.release.outputs.tag_name }}"
+      commit_message: "chore(release): update download link for ${{ steps.release.outputs.tag_name }}"
