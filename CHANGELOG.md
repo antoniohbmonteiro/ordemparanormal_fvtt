@@ -1,5 +1,24 @@
 # Changelog
 
+## [8.0.4](https://github.com/SouOWendel/ordemparanormal_fvtt/compare/v8.0.3...v8.0.4) (2026-12-07)
+
+
+### Bug Fixes
+
+* **chat:** enable native item actions in notifications and popouts ([#110](https://github.com/SouOWendel/ordemparanormal_fvtt/issues/110)) ([2f81972](https://github.com/SouOWendel/ordemparanormal_fvtt/commit/2f819729965ec559b26f73b460252d5ee43fabf7))
+* **effects:** display actual Active Effect sources ([#108](https://github.com/SouOWendel/ordemparanormal_fvtt/issues/108)) ([2f81972](https://github.com/SouOWendel/ordemparanormal_fvtt/commit/2f819729965ec559b26f73b460252d5ee43fabf7))
+* **threat:** use canonical default attributes for skills ([#106](https://github.com/SouOWendel/ordemparanormal_fvtt/issues/106)) ([2f81972](https://github.com/SouOWendel/ordemparanormal_fvtt/commit/2f819729965ec559b26f73b460252d5ee43fabf7))
+
+## [8.0.3](https://github.com/SouOWendel/ordemparanormal_fvtt/compare/v8.0.2...v8.0.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **ci:** let release-please read its config so system.json version is bumped ([#113](https://github.com/SouOWendel/ordemparanormal_fvtt/issues/113)) ([45f4f00](https://github.com/SouOWendel/ordemparanormal_fvtt/commit/45f4f002b0b4cf53d1e32687f410a8cb6c2025a3))
+* **localization:** add missing damage type translations in English and Portuguese ([eeb6a7f](https://github.com/SouOWendel/ordemparanormal_fvtt/commit/eeb6a7f557671bd1a2c4819cf985eb7754f50a63))
+* **system:** use gitlab api url for bar brawl manifest ([bd45d8f](https://github.com/SouOWendel/ordemparanormal_fvtt/commit/bd45d8fdfa985ff7ced26c6255515f0fd014651f))
+* **system:** use gitlab api url for bar brawl manifest ([c9d5ffc](https://github.com/SouOWendel/ordemparanormal_fvtt/commit/c9d5ffc76c79b3960d05b57a7569c6940742e51a))
+
 ## [8.0.2](https://github.com/SouOWendel/ordemparanormal_fvtt/compare/v8.0.1...v8.0.2) (2026-08-05)
 
 
